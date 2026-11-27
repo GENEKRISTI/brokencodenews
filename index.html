@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="BROKENCODE - Tu portal de noticias y actualidad.">
+
+    <title>BROKENCODE | Noticias</title>
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">
+            <img src="assets/logo.svg" alt="BROKENCODE" class="logo-image">
+            <p>Noticias que conectan contigo</p>
+        </div>
+
+        <nav class="navigation">
+            <a href="#inicio">Inicio</a>
+            <a href="#noticias">Noticias</a>
+            <a href="#categorias">Categorías</a>
+
+            <button id="themeToggle" class="theme-toggle" type="button">
+                🌙
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="welcome" id="inicio">
+            <p class="welcome-label">TU ESPACIO INFORMATIVO</p>
+
+            <h1>
+                El mundo está pasando.<br>
+                Nosotros te lo contamos.
+            </h1>
+
+            <p>Descubre las noticias más importantes del momento.</p>
+        </section>
+
+        <section class="news-section" id="noticias">
+            <div class="section-heading">
+                <h2>Últimas noticias</h2>
+                <p>Información actualizada para ti.</p>
+            </div>
+
+            <div id="newsGrid" class="news-grid">
+                <p class="loading">Cargando noticias...</p>
+            </div>
+        </section>
+
+        <section class="categories-section" id="categorias">
+            <h2>Explora las categorías</h2>
+
+            <div class="categories">
+                <button data-category="general">General</button>
+                <button data-category="technology">Tecnología</button>
+                <button data-category="business">Negocios</button>
+                <button data-category="science">Ciencia</button>
+                <button data-category="health">Salud</button>
+                <button data-category="sports">Deportes</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <h3>BROKENCODE</h3>
+        <p>Noticias que conectan contigo.</p>
+        <p>© 2026 BROKENCODE. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="js/cacheManager.js"></script>
+    <script src="js/mockData.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>

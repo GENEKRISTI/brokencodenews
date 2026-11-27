@@ -1,0 +1,14 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100">
+  <rect width="320" height="100" rx="18" fill="#FFF9FB"/>
+  <g transform="translate(48 49)">
+    <circle cx="0" cy="-19" r="13" fill="#D99AAE"/>
+    <circle cx="18" cy="-6" r="13" fill="#E9B8C8"/>
+    <circle cx="11" cy="15" r="13" fill="#D99AAE"/>
+    <circle cx="-11" cy="15" r="13" fill="#E9B8C8"/>
+    <circle cx="-18" cy="-6" r="13" fill="#D99AAE"/>
+    <circle cx="0" cy="0" r="9" fill="#A95F7C"/>
+  </g>
+  <text x="83" y="47" font-family="Georgia, serif" font-size="27" font-weight="bold" fill="#A95F7C">BROKENCODE</text>
+  <text x="85" y="68" font-family="Arial, sans-serif" font-size="10" letter-spacing="3" fill="#B77D93">NEWS &amp; DISCOVERY</text>
+</svg>

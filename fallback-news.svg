@@ -1,0 +1,15 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350">
+  <rect width="600" height="350" fill="#FFF1F5"/>
+  <circle cx="300" cy="145" r="85" fill="#F8DDE7"/>
+  <g transform="translate(300 145)">
+    <ellipse cx="0" cy="-43" rx="22" ry="35" fill="#D99AAE"/>
+    <ellipse cx="41" cy="-13" rx="22" ry="35" transform="rotate(72 41 -13)" fill="#E9B8C8"/>
+    <ellipse cx="25" cy="35" rx="22" ry="35" transform="rotate(144 25 35)" fill="#D99AAE"/>
+    <ellipse cx="-25" cy="35" rx="22" ry="35" transform="rotate(216 -25 35)" fill="#E9B8C8"/>
+    <ellipse cx="-41" cy="-13" rx="22" ry="35" transform="rotate(288 -41 -13)" fill="#D99AAE"/>
+    <circle r="19" fill="#A95F7C"/>
+  </g>
+  <text x="300" y="275" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#A95F7C">BROKENCODE</text>
+  <text x="300" y="305" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" letter-spacing="4" fill="#B77D93">NOTICIAS PARA DESCUBRIR</text>
+</svg>
