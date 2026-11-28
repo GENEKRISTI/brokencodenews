@@ -6,7 +6,8 @@
 > **Nombre del proyecto:** BROKENCODE\
 > **Autora:** Genesis Caba\
 > **Maestro**: Juancito Peña Vizcaino
-> **Asignatura**: Inteligencia artificial
+>
+>  **Asignatura**: Inteligencia artificial
 > **Matrícula:** 24-SISN-8-014\
 > **Versión:** 1.0.0\
 > **Tipo de proyecto:** Portal web de noticias\
