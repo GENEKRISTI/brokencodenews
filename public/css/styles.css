@@ -234,3 +234,22 @@ body {
 .news-grid[hidden] {
     display: none !important;
 }
+
+
+/* SELECTOR DE IDIOMAS */
+#languageSelector {
+    background: var(--pink-light);
+    color: var(--pink-dark);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+}
+
+#languageSelector:focus {
+    border-color: var(--pink);
+}
