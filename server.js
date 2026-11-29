@@ -12,9 +12,20 @@ app.get("/api/news", async (req, res) => {
     try {
         const apiKey = process.env.GNEWS_API_KEY;
         if (!apiKey) return res.status(500).json({ error: "Falta configurar GNEWS_API_KEY en el archivo .env." });
-        const requested = String(req.query.category || "general").toLowerCase();
-        const category = allowedCategories.includes(requested) ? requested : "general";
-        const params = new URLSearchParams({ category, lang: "es", max: "10", apikey: apiKey });
+       const requested = String(req.query.category || "general").toLowerCase();
+const category = allowedCategories.includes(requested) ? requested : "general";
+
+const allowedLanguages = ["es", "en", "fr"];
+const requestedLanguage = String(req.query.lang || "es").toLowerCase();
+const language = allowedLanguages.includes(requestedLanguage) ? requestedLanguage : "es";
+
+const params = new URLSearchParams({
+    category,
+    lang: language,
+    max: "10",
+    apikey: apiKey
+});
+
         const response = await fetch(`https://gnews.io/api/v4/top-headlines?${params}`, { signal: AbortSignal.timeout(15000) });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {

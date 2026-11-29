@@ -47,10 +47,6 @@ BROKENCODE es una plataforma web que permite consultar noticias de diferentes ca
 
    http://localhost:3000
 
-Abrir vercel:
-brokencodenews-rq4r.vercel.app
-
 ## Autor
 
 Proyecto BROKENCODE.
-
