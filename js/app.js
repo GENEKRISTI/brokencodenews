@@ -1,4 +1,5 @@
 
+
 const newsGrid = document.getElementById("newsGrid");
 
 let currentCategory = "general";
@@ -20,6 +21,9 @@ if (newsGrid) {
 async function loadNews(category = "general") {
     currentCategory = category;
 
+    const selectedLanguage =
+        document.getElementById("languageSelector")?.value || "es";
+
     if (!newsGrid) return;
 
     stopSpeech();
@@ -28,17 +32,19 @@ async function loadNews(category = "general") {
 
     newsGrid.innerHTML = '<p class="news-status">Cargando noticias...</p>';
 
-    const cachedArticles = getCachedNews(category);
+    const cachedArticles = selectedLanguage === "es"
+    ? getCachedNews(category)
+    : null;
 
-    if (cachedArticles && cachedArticles.length) {
-        renderNews(cachedArticles);
-        return;
-    }
+if (cachedArticles && cachedArticles.length) {
+    renderNews(cachedArticles);
+    return;
+}
 
     try {
-        const response = await fetch(
-            `/api/news?category=${encodeURIComponent(category)}`
-        );
+       const response = await fetch(
+    `/api/news?category=${encodeURIComponent(category)}&lang=${selectedLanguage}`
+);
 
         const data = await response.json().catch(() => ({}));
 
@@ -49,8 +55,9 @@ async function loadNews(category = "general") {
         if (!Array.isArray(data.articles) || data.articles.length === 0) {
             throw new Error("GNews no devolvió noticias para esta categoría.");
         }
-
-        saveCachedNews(category, data.articles);
+if (selectedLanguage === "es") {
+    saveCachedNews(category, data.articles);
+}
         renderNews(data.articles);
 
     } catch (error) {
@@ -113,8 +120,12 @@ function renderNews(articles) {
                 </div>
             </article>
         `;
-    }).join("");
+       }).join("");
+
+    applyBrokencodeLanguage();
 }
+
+
 
 // CONTROLES DE VOZ
 function createSpeechControls(text) {
@@ -435,3 +446,146 @@ if (themeToggle) {
 
 // INICIAR
 loadNews();
+
+
+
+
+
+
+// IDIOMAS DE BROKENCODE
+let brokencodeLanguage = "es";
+
+const brokencodeTranslations = {
+    es: {
+        home: "Inicio",
+        news: "Noticias",
+        categories: "Categorías",
+        welcomeLabel: "TU ESPACIO INFORMATIVO",
+        welcomeTitle: "El mundo está pasando.<br>Nosotros te lo contamos.",
+        welcomeText: "Descubre las noticias más importantes del momento.",
+        latest: "Últimas noticias",
+        information: "Información actualizada para ti.",
+        explore: "Explora las categorías",
+        general: "General",
+        technology: "Tecnología",
+        business: "Negocios",
+        science: "Ciencia",
+        health: "Salud",
+        sports: "Deportes",
+        listen: "🔊 Escuchar",
+        pause: "⏸ Pausar",
+        resume: "▶ Continuar",
+        stop: "⏹ Detener",
+        read: "Leer noticia →",
+        back: "← Volver a las noticias",
+        original: "Consultar publicación original →",
+        loading: "Cargando noticias..."
+    },
+
+    en: {
+        home: "Home",
+        news: "News",
+        categories: "Categories",
+        welcomeLabel: "YOUR INFORMATION SPACE",
+        welcomeTitle: "The world is happening.<br>We bring it to you.",
+        welcomeText: "Discover the most important news right now.",
+        latest: "Latest news",
+        information: "Updated information for you.",
+        explore: "Explore categories",
+        general: "General",
+        technology: "Technology",
+        business: "Business",
+        science: "Science",
+        health: "Health",
+        sports: "Sports",
+        listen: "🔊 Listen",
+        pause: "⏸ Pause",
+        resume: "▶ Resume",
+        stop: "⏹ Stop",
+        read: "Read news →",
+        back: "← Back to news",
+        original: "View original source →",
+        loading: "Loading news..."
+    },
+
+    fr: {
+        home: "Accueil",
+        news: "Actualités",
+        categories: "Catégories",
+        welcomeLabel: "VOTRE ESPACE D'INFORMATION",
+        welcomeTitle: "Le monde est en mouvement.<br>Nous vous le racontons.",
+        welcomeText: "Découvrez les actualités les plus importantes.",
+        latest: "Dernières actualités",
+        information: "Des informations actualisées pour vous.",
+        explore: "Explorer les catégories",
+        general: "Général",
+        technology: "Technologie",
+        business: "Affaires",
+        science: "Science",
+        health: "Santé",
+        sports: "Sports",
+        listen: "🔊 Écouter",
+        pause: "⏸ Pause",
+        resume: "▶ Continuer",
+        stop: "⏹ Arrêter",
+        read: "Lire l'article →",
+        back: "← Retour aux actualités",
+        original: "Voir la source originale →",
+        loading: "Chargement des actualités..."
+    }
+};
+
+function applyBrokencodeLanguage() {
+    const t = brokencodeTranslations[brokencodeLanguage];
+
+    document.documentElement.lang = brokencodeLanguage;
+
+    document.querySelector('a[href="#inicio"]').textContent = t.home;
+    document.querySelector('a[href="#noticias"]').textContent = t.news;
+    document.querySelector('a[href="#categorias"]').textContent = t.categories;
+
+    document.querySelector(".welcome-label").textContent = t.welcomeLabel;
+    document.querySelector(".welcome h1").innerHTML = t.welcomeTitle;
+    document.querySelector(".welcome > p:last-child").textContent = t.welcomeText;
+
+    document.querySelector(".section-heading h2").textContent = t.latest;
+    document.querySelector(".section-heading p").textContent = t.information;
+    document.querySelector(".categories-section h2").textContent = t.explore;
+
+    document.querySelectorAll("[data-category]").forEach(button => {
+        button.textContent = t[button.dataset.category] || button.textContent;
+    });
+
+    const footer = document.querySelector(".footer");
+    if (footer) {
+        footer.querySelector("p").textContent = "Noticias que conectan contigo.";
+    }
+
+    document.querySelectorAll("[data-speech-action]").forEach(button => {
+        const action = button.dataset.speechAction;
+button.textContent = t[action === "play" ? "listen" : action];
+    });
+
+    document.querySelectorAll(".news-content a").forEach(link => {
+        link.textContent = t.read;
+    });
+
+    const back = document.querySelector("#backToNews");
+    if (back) back.textContent = t.back;
+
+    const original = document.querySelector(".article-original");
+    if (original) original.textContent = t.original;
+}
+
+const brokencodeLanguageSelector =
+    document.getElementById("languageSelector");
+
+if (brokencodeLanguageSelector) {
+    brokencodeLanguageSelector.addEventListener("change", event => {
+        brokencodeLanguage = event.target.value;
+        applyBrokencodeLanguage();
+        loadNews(currentCategory);
+    });
+}
+
+applyBrokencodeLanguage();
