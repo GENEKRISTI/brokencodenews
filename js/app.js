@@ -1,5 +1,4 @@
 
-
 const newsGrid = document.getElementById("newsGrid");
 
 let currentCategory = "general";
