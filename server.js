@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const path = require("path");
+const cheerio = require("cheerio");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const allowedCategories = ["general", "business", "technology", "science", "health", "sports"];
@@ -41,5 +42,147 @@ const params = new URLSearchParams({
         return res.status(500).json({ error: error.name === "TimeoutError" ? "GNews tardó demasiado en responder." : "No fue posible conectar con GNews. Revisa tu conexión a Internet." });
     }
 });
+
+
+
+// OBTENER CONTENIDO COMPLETO DE UNA NOTICIA
+app.get("/api/article", async (req, res) => {
+    try {
+        const articleUrl = String(req.query.url || "");
+        const parsedUrl = new URL(articleUrl);
+
+        if (
+            !["http:", "https:"].includes(parsedUrl.protocol) ||
+            ["localhost", "127.0.0.1", "::1"].includes(parsedUrl.hostname)
+        ) {
+            return res.status(400).json({
+                error: "Dirección de noticia no válida."
+            });
+        }
+
+        const response = await fetch(articleUrl, {
+            signal: AbortSignal.timeout(12000),
+            headers: {
+                "User-Agent": "Mozilla/5.0 (compatible; BROKENCODE/1.0)"
+            }
+        });
+
+        if (!response.ok) {
+            return res.status(502).json({
+                error: "No se pudo acceder a la publicación original."
+            });
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+
+        if (!contentType.includes("text/html")) {
+            return res.status(415).json({
+                error: "La publicación no devolvió una página HTML."
+            });
+        }
+
+        const html = await response.text();
+        const $ = cheerio.load(html);
+
+$("style, nav, footer, header, aside, iframe, noscript").remove();
+        let article = $("article").first();
+
+        if (!article.length) {
+            article = $("main").first();
+        }
+
+        if (!article.length) {
+            article = $("body");
+        }
+
+        const paragraphs = article.find("p")
+            .map((i, element) => $(element).text().trim())
+            .get()
+            .filter(text => text.length > 40);
+
+let content = "";
+
+// Intentar obtener el texto de los datos estructurados
+const structuredData = [];
+
+$('script[type="application/ld+json"]').each((i, element) => {
+    try {
+        const data = JSON.parse($(element).contents().text());
+
+        const collect = (item) => {
+            if (!item || typeof item !== "object") return;
+
+            if (Array.isArray(item)) {
+                item.forEach(collect);
+                return;
+            }
+
+            if (
+                item.articleBody &&
+                typeof item.articleBody === "string"
+            ) {
+                structuredData.push(item.articleBody);
+            }
+
+            if (item["@graph"]) collect(item["@graph"]);
+        };
+
+        collect(data);
+    } catch (error) {
+        // Ignorar datos estructurados inválidos
+    }
+});
+
+if (structuredData.length) {
+    content = structuredData
+        .sort((a, b) => b.length - a.length)[0]
+        .trim();
+}
+
+// Si no hay datos estructurados, intentar con los párrafos
+if (!content) {
+    let paragraphs = article.find("p")
+        .map((i, element) => $(element).text().trim())
+        .get()
+        .filter(text => text.length > 40);
+
+    // Si no encuentra párrafos, buscar en toda la página
+    if (!paragraphs.length) {
+        paragraphs = $("body").find("p")
+            .map((i, element) => $(element).text().trim())
+            .get()
+            .filter(text => text.length > 40);
+    }
+
+    content = paragraphs.join("\n\n");
+}
+
+if (!content) {
+    return res.status(404).json({
+        error: "No encontramos el texto completo de esta noticia."
+    });
+}
+
+
+
+
+
+
+
+        return res.json({ content });
+
+    } catch (error) {
+        console.error("Error obteniendo artículo:", error.message);
+
+        return res.status(500).json({
+            error: "No fue posible recuperar el contenido de la noticia."
+        });
+    }
+});
+
+
+
+
+
 
 app.listen(PORT, () => console.log(`BROKENCODE funcionando en http://localhost:${PORT}`));
