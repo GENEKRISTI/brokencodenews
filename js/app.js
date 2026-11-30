@@ -174,13 +174,47 @@ newsGrid.addEventListener("click", event => {
     }
 });
 
-function renderArticle(article) {
+
+async function getFullArticle(article) {
+    try {
+        const url = safeArticleUrl(article.url);
+
+        if (!url) return article.content || article.description || "";
+
+        const response = await fetch(
+            `/api/article?url=${encodeURIComponent(url)}`
+        );
+
+        if (!response.ok) {
+            return article.content || article.description || "";
+        }
+
+        const data = await response.json();
+
+        return data.content || article.content || article.description || "";
+
+    } catch (error) {
+        console.error("Error cargando artículo completo:", error);
+        return article.content || article.description || "";
+    }
+}
+
+
+
+
+
+
+
+
+
+
+async function renderArticle(article) {    
     stopSpeech();
 
     const title = escapeHTML(article.title || "Sin título");
     const source = escapeHTML(article.source?.name || "BROKENCODE");
     const description = escapeHTML(article.description || "");
-    const content = String(article.content || article.description || "").trim();
+    const content = String(await getFullArticle(article)).trim();
     const image = safeImageUrl(article.image);
     const url = safeArticleUrl(article.url);
 
@@ -311,7 +345,13 @@ function speakNews(button) {
     if (!text) return;
 
     currentUtterance = new SpeechSynthesisUtterance(text);
-    currentUtterance.lang = "es-ES";
+     const speechLanguages = {
+    es: "es-ES",
+    en: "en-US",
+    fr: "fr-FR"
+};
+
+currentUtterance.lang = speechLanguages[brokencodeLanguage] || "es-ES";
     currentUtterance.rate = 0.95;
     currentUtterance.pitch = 1;
 
@@ -442,10 +482,6 @@ if (themeToggle) {
         themeToggle.textContent = nextTheme === "dark" ? "☀️" : "🌙";
     });
 }
-
-// INICIAR
-loadNews();
-
 
 
 
@@ -583,8 +619,9 @@ if (brokencodeLanguageSelector) {
     brokencodeLanguageSelector.addEventListener("change", event => {
         brokencodeLanguage = event.target.value;
         applyBrokencodeLanguage();
-        loadNews(currentCategory);
+        loadNews();
     });
 }
 
 applyBrokencodeLanguage();
+loadNews();
